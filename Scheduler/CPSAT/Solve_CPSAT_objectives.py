@@ -44,7 +44,7 @@ def _objective_priority(courses: list[Course],
             logs.append(f"Error with direction: {direction} for objective {objective}")
             continue
 
-        solver.parameters.max_time_in_seconds = 300
+        solver.parameters.max_time_in_seconds = 25
         status = solver.solve(model)
         if status != cp_model.OPTIMAL and status != cp_model.FEASIBLE:
             logs.append(f"Solver couldn't solve {objective}; status: {status}")
@@ -78,8 +78,8 @@ def _propagate_objective_todo_list(courses: list[Course],
     objectives.append((sum(course_presences), "maximise"))
 
     if objective_priority == []:
-        objective_priority.append((total_dead_times, "minimise"))
-        return objective_priority
+        objectives.append((total_dead_times, "minimise"))
+        return objectives
 
     for objective in objective_priority:
         if (objective == "minimal dead times"):

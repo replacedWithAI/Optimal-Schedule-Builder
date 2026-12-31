@@ -27,6 +27,8 @@ dist-ssr
 python
 __pycache__/
 .venv/
+output_courses_json_2026_08_13/
+output_courses_json 2026_08_13/
 
 *storybook.log
 storybook-static

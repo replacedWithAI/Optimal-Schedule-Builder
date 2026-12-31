@@ -69,9 +69,9 @@ async def call_solver(request: Request,
                       _: None = Depends(require_worker)) -> dict:
     """Calls program.py in Scheduler folder"""
 
-    best_courses = calculate_schedule(payload)
+    return_payload = calculate_schedule(payload)
 
-    return {"courses": best_courses}
+    return return_payload
 
 
             

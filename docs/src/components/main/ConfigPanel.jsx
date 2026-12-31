@@ -283,71 +283,67 @@ export default function ConfigPanel({functionsAndUseStates}) {
 				<section className="config-section">
 					<div className="config-divider"/>
 					<p className="config-heading">Objectives</p>
-					{isBasicMode === "Advanced Mode" && (
-						<>
-						<label className="config-label">Objective priority</label>
-						{objectivePriority.length === 0 &&
-						<p className="config-hint">
-							No objectives are added. Defaults to solving minimal
-							dead times
-						</p>
-						}
+					<label className="config-label">Objective priority</label>
+					{objectivePriority.length === 0 &&
+					<p className="config-hint">
+						No objectives are added. Defaults to solving minimal
+						dead times
+					</p>
+					}
 
-						<ol className="objective-list">
-							{objectivePriority.map((objective, index) => (
-								<li className="objective-item" key={objective}>
+					<ol className="objective-list">
+						{objectivePriority.map((objective, index) => (
+							<li className="objective-item" key={objective}>
 
-									<span className="objective-rank">
-										{index + 1}
-									</span>
+								<span className="objective-rank">
+									{index + 1}
+								</span>
 
-									<span className="objective-name">
-										{objective}
-									</span>
+								<span className="objective-name">
+									{objective}
+								</span>
 
-									<span className="objective-controls">
+								<span className="objective-controls">
 
-										<MoveObjectiveButton
-											type="button"
-											onClick={() => moveObjective(index, -1)}
-											aria-label="Move up"
-											label="↑"
-											disabled={index === 0}
-										/>
-
-										<MoveObjectiveButton
-											type="button"
-											onClick={() => moveObjective(index, 1)}
-											aria-label="Move down"
-											label="↓"
-											disabled={index === objectivePriority
-												.length-1}
-										/>
-
-										<MoveObjectiveButton
-											type="button"
-											onClick={() => removeObjective(objective)}
-											aria-label={`Remove ${objective}`}
-											label="×"
-										/>
-									</span>
-								</li>
-							))}
-						</ol>
-
-						{availableObjectives.length > 0 && (
-							<div className="add-objectives-list">
-								{availableObjectives.map((objective) => (
-									<button
+									<MoveObjectiveButton
 										type="button"
-										key={objective}
-										className="add-objective-button"
-										onClick={() => addObjective(objective)}
-									>+ {objective}</button>
-								))}
-							</div>
-						)}
-					</>
+										onClick={() => moveObjective(index, -1)}
+										aria-label="Move up"
+										label="↑"
+										disabled={index === 0}
+									/>
+
+									<MoveObjectiveButton
+										type="button"
+										onClick={() => moveObjective(index, 1)}
+										aria-label="Move down"
+										label="↓"
+										disabled={index === objectivePriority
+											.length-1}
+									/>
+
+									<MoveObjectiveButton
+										type="button"
+										onClick={() => removeObjective(objective)}
+										aria-label={`Remove ${objective}`}
+										label="×"
+									/>
+								</span>
+							</li>
+						))}
+					</ol>
+
+					{availableObjectives.length > 0 && (
+						<div className="add-objectives-list">
+							{availableObjectives.map((objective) => (
+								<button
+									type="button"
+									key={objective}
+									className="add-objective-button"
+									onClick={() => addObjective(objective)}
+								>+ {objective}</button>
+							))}
+						</div>
 					)}
 
 					<PreferenceGoalIntegerInput

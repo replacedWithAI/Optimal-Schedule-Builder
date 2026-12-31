@@ -91,18 +91,16 @@ class ConditionChecker:
         for i in range(len(curr_class.start_times)):
             start_time = curr_class.start_times[i]
 
-            curr_weekday_number = start_time[1] + start_time[2]*5
-            if (not (curr_weekday_number in self.personal_times)): continue
+            curr_weekday_number = str(start_time[1] + start_time[2]*5)
+            if curr_weekday_number not in self.personal_times: continue
 
             curr_day_personal_times = self.personal_times[curr_weekday_number]
             session_start_time = start_time[0]
             session_end_time = start_time[0] + curr_class.duration[i]
 
-            right_index = bisect_right(curr_day_personal_times, [session_end_time, float('inf')])
-            left_index = bisect_left(curr_day_personal_times, [session_start_time, float('inf')])
-
-            is_outside = left_index >= right_index
-            if (is_outside): return True
+            for busy_start, busy_end in curr_day_personal_times:
+                if session_start_time < busy_end and busy_start < session_end_time:
+                    return True
 
         return False
 
