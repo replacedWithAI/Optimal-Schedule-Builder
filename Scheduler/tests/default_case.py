@@ -34,7 +34,7 @@ payload = {
 
     "preferences": {                                        
         "personal times": {
-            0: [[12390, 12391]]
+            "0": [[12390, 12391]]
         },
 
         "pinned campuses": [],

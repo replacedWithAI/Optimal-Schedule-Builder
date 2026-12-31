@@ -1,5 +1,11 @@
 :root {
     --time-axis-width: 49px;
+    --scrollbar-width: 0px;
+}
+
+.scrollbar-spacer {
+    flex: 0 0 var(--scrollbar-width);
+    width: var(--scrollbar-width);
 }
 
 .timetable-container {
@@ -46,7 +52,7 @@
     margin-top: 15px;
 }
 
-#plot-timetable-button {
+.button, #plot-timetable-button {
     margin-top: 0px;
     padding: 10px 20px;
     background-color: #007bff;
@@ -60,6 +66,9 @@
     background-color: #0056b3;
 }
 
+.button {
+    margin-bottom: 15px;
+}
 .loading-message {
     font-size: "0.9rem";
     color: '#6b7280';

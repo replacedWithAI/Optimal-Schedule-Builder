@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import FullCalendar from '@fullcalendar/react';
 import resourceTimeGridPlugin from '@fullcalendar/resource-timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
@@ -13,6 +13,7 @@ export default function FetchSchedule( {functionsAndUseStates} ) {
 	const [events, setEvents] = useState([]);
 	const [isLoading, setIsLoading] = useState(false);
 	const busyTimes = useRef({});
+	const scheduleContainerRef = useRef(null);
 
 	const plotSchedule = async () => {
 		
@@ -42,11 +43,12 @@ export default function FetchSchedule( {functionsAndUseStates} ) {
 			}
 
 			const {courses, logs} = await response.json();
-			const newEvents = processCourseTimes(courses) || [];
 			console.log(logs);
+			const newEvents = processCourseTimes(courses) || [];
 			setEvents((prevEvents) => [...prevEvents, ...newEvents]);
 
-			if (newEvents === []) setScheduleError("Couldn't make a possible schedule");
+			if (newEvents.length === 0) 
+				setScheduleError("Couldn't make a possible schedule");
 		} catch (error) {
 			console.log(`Error: ${error}`);
 			setScheduleError(error.message ?? String(error));
@@ -55,10 +57,9 @@ export default function FetchSchedule( {functionsAndUseStates} ) {
 		}
 	};
 
-	const processCourseTimes = (content) => {
+	const processCourseTimes = (courses) => {
 		const processedCourseTimes = [];
 		const baseDate = "2018-01-11";
-		const courses = content["courses"];
 		const COLOURS = ["#E27D7D", "#E2957D", "#E2AD7D", "#E2C57D",
 						 "#D8E27D", "#C0E27D", "#A8E27D", "#7DE29D",
 						 "#7DE2E2", "#7DC0E2", "#7DA8E2", "#8C7DE2",
@@ -102,7 +103,7 @@ export default function FetchSchedule( {functionsAndUseStates} ) {
 						backgroundColor: `${COLOURS[colourIndex++]}`
 					});
 
-					if (colourIndex === 15) colourIndex = 0;
+					if (colourIndex === 16) colourIndex = 0;
 				}
 			});
 		});
@@ -193,27 +194,58 @@ export default function FetchSchedule( {functionsAndUseStates} ) {
 		busyTimes.current[targetDay] = mergedBusys.map((busyTime) => 
 			[toMinutes(busyTime.start), toMinutes(busyTime.end)]);
 		
-		setPersonalTimes?.({...busyTimes.current[targetDay]});
+		setPersonalTimes?.({...busyTimes.current});
 		console.log(`Updated busy times for day ${targetDay}:`, busyTimes.current);
 		return [...otherEvents, ...mergedBusys];
 	};
 
 	const syncWidth = () => {
 		const axis = document.querySelector(".fc-timegrid-axis");
-		if (axis) {
-			const width = axis.getBoundingClientRect().width;
-			document.documentElement.style.setProperty("--time-axis-width", `${width}px`);
-		}
+		const headerCells = document.querySelectorAll(".fc-col-header-cell");
+		const scroller = document.querySelector(".fc-scroller-liquid-absolute")
+						|| document.querySelector(".fc-scroller");
+
+		if (!axis || !scroller || headerCells.length === 0) return;
+
+		const axisWidth = axis.getBoundingClientRect().width;
+		const lastCellRight = headerCells[headerCells.length - 1].getBoundingClientRect().right;
+		const scrollerRight = scroller.getBoundingClientRect().right;
+		const trailingGutter = Math.max(scrollerRight - lastCellRight, 0);
+
+		document.documentElement.style.setProperty("--time-axis-width", `${axisWidth}px`);
+		document.documentElement.style.setProperty("--scrollbar-width", `${trailingGutter}px`);
 	};
+
+	useEffect(() => {
+		const container = scheduleContainerRef.current;
+		if (!container) return;
+
+		const observer = new ResizeObserver(() => {
+			requestAnimationFrame(syncWidth);
+		});
+
+		observer.observe(container);
+		const scroller = container.querySelector(".fc-scroller");
+		if (scroller) observer.observe(scroller);
+
+		return () => observer.disconnect();
+	}, []);
+
 	return (
 		<div className="timetable-container">
+			<button
+				className="button"
+				onClick={() => setEvents([])}
+			>
+				Clear timetable
+			</button>
 			<div className="term-rows">
 				<div className="time-column"></div>
 				<div className="term1-row">Term 1</div>
 				<div className="term2-row">Term 2</div>
 			</div>
 
-			<div className="schedule-container">
+			<div className="schedule-container" ref={scheduleContainerRef}>
 				<FullCalendar
 					plugins={[resourceTimeGridPlugin, interactionPlugin]} //downloaded features
 					initialView="resourceTimeGridDay" //timetable design/format

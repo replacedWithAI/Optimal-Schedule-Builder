@@ -45,7 +45,7 @@ payload = {
 
     "preferences" {                                         <!-- side missions -->
         "personal times": {
-            <weekday number>: [[start time, end time]]
+            <weekday number: str>: [[start time: int, end time: int]]
         }
 
         "pin campus": [{campus: str}]
